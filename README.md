@@ -8,4 +8,5 @@ out, runs `site/build.sh` and deploys the result to GitHub Pages.
 
 To change the page, open a pull request on [rutilium/oxyde](https://github.com/rutilium/oxyde).
 
-To publish it again: **Actions**, **Publish the project page**, **Run workflow**.
+The page is published again every night. To publish it right away: **Actions**, **Publish the
+project page**, **Run workflow**.

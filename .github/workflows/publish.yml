@@ -4,11 +4,19 @@
 # workflow checks that repository out (it is public, so no secret is needed),
 # builds the page with site/build.sh and deploys it to GitHub Pages.
 #
-# It runs on request only: Actions tab, "Publish the project page",
-# "Run workflow". Settings > Pages must have "GitHub Actions" as its source.
+# It runs every night, so the figures follow the reports, and on request:
+# Actions tab, "Publish the project page", "Run workflow". Settings > Pages
+# must have "GitHub Actions" as its source.
+#
+# The page is only deployed once it has been built: if the build fails, the
+# version already online stays in place. GitHub pauses scheduled workflows in
+# a repository with no activity for 60 days; "Enable workflow" in the Actions
+# tab starts them again.
 name: Publish the project page
 
 on:
+  schedule:
+    - cron: "17 3 * * *" # every night at 03:17 UTC
   workflow_dispatch:
 
 env:
