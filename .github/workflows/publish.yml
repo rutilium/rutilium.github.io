@@ -1,0 +1,52 @@
+# Publishes the Rutilium project page at https://rutilium.github.io/.
+#
+# The page's sources live in the site/ folder of the main repository. This
+# workflow checks that repository out (it is public, so no secret is needed),
+# builds the page with site/build.sh and deploys it to GitHub Pages.
+#
+# It runs on request only: Actions tab, "Publish the project page",
+# "Run workflow". Settings > Pages must have "GitHub Actions" as its source.
+name: Publish the project page
+
+on:
+  workflow_dispatch:
+
+env:
+  SOURCE_REPOSITORY: rutilium/oxyde
+  SOURCE_BRANCH: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the main repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPOSITORY }}
+          ref: ${{ env.SOURCE_BRANCH }}
+          persist-credentials: false
+      - name: Build the page
+        run: sh site/build.sh "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
